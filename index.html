@@ -3,58 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Access Denied</title>
+  <title>Custom Okta Error Page</title>
+  
+  <!-- Okta Sign-In Widget CSS -->
+  <link href="https://global.oktacdn.com/okta-signin-widget/7.9.1/css/okta-sign-in.min.css" rel="stylesheet"/>
+
   <style>
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f8f9fa;
-      color: #333;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      text-align: center;
+      font-family: sans-serif;
+      background-color: #f8f8f8;
+      padding: 40px;
     }
-    .container {
-      background: #fff;
-      padding: 40px 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      max-width: 500px;
-      width: 90%;
-    }
-    h1 {
-      color: #dc3545;
-      margin-bottom: 20px;
-      font-size: 28px;
-    }
-    p {
-      font-size: 16px;
-      margin-bottom: 16px;
-    }
-    a.button {
-      display: inline-block;
-      padding: 10px 20px;
-      background-color: #007bff;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 6px;
-      transition: background-color 0.3s ease;
-    }
-    a.button:hover {
-      background-color: #0056b3;
+    #error-box {
+      color: red;
+      font-weight: bold;
+      margin-top: 20px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Access Denied</h1>
-    <p>You are not currently assigned to this application.</p>
-    <p>If you believe this is an error, please contact the Help Desk.</p>
-    <p>Email: <a href="mailto:help@yourcompany.com">help@yourcompany.com</a></p>
-    <a class="button" href="https://your-okta-domain.okta.com">Back to Sign-In</a>
-  </div>
+
+  <div id="sign-in"></div>
+  <div id="error-box"></div>
+
+  <!-- Okta Sign-In Widget JS -->
+  <script src="https://global.oktacdn.com/okta-signin-widget/7.9.1/js/okta-sign-in.min.js"></script>
+
+  <script>
+    const signIn = new OktaSignIn({
+      baseUrl: "https://YOUR_DOMAIN.okta.com",
+      clientId: "YOUR_CLIENT_ID",
+      redirectUri: "https://your-redirect-uri.com",
+      authParams: {
+        pkce: true,
+        issuer: "https://YOUR_DOMAIN.okta.com/oauth2/default",
+      },
+    });
+
+    signIn.renderEl(
+      { el: '#sign-in' },
+      function success(res) {
+        // User successfully signed in
+        console.log("Login successful", res);
+      },
+      function error(err) {
+        // Catch "user not assigned" and override popup
+        if (err.errorSummary && err.errorSummary.includes("User is not assigned")) {
+          document.getElementById("error-box").innerText =
+            "Access Denied: You are not assigned to this app. Please request access.";
+        } else {
+          document.getElementById("error-box").innerText = err.errorSummary || "Unknown error occurred.";
+        }
+      }
+    );
+  </script>
 </body>
 </html>
